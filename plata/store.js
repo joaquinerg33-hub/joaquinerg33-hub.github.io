@@ -11,7 +11,7 @@ export async function iniciar(alCambiarSesion){
  if(!nube){leeL();alCambiarSesion({local:true});return}
  const v='https://www.gstatic.com/firebasejs/11.10.0/firebase-';
  const[a,b,c]=await Promise.all(['app','auth','firestore'].map(m=>import(v+m+'.js')));
- const app=a.initializeApp(C),auth=b.getAuth(app);let db;
+ const app=a.initializeApp(C),auth=b.initializeAuth(app,{persistence:[b.indexedDBLocalPersistence,b.browserLocalPersistence]});let db;
  try{db=c.initializeFirestore(app,{localCache:c.persistentLocalCache()})}catch{db=c.getFirestore(app)}
  fb={...b,...c,auth,db};b.onAuthStateChanged(auth,u=>{uid=u?.uid||null;base.forEach(f=>f());base=[];alCambiarSesion(u)})}
 export const entrar=(m,p)=>fb.signInWithEmailAndPassword(fb.auth,m,p);

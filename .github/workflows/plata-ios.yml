@@ -1,0 +1,40 @@
+name: Plata para iPhone
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['plata/**', 'plata-ios/**', '.github/workflows/plata-ios.yml']
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Preparar el proyecto
+        working-directory: plata-ios
+        run: |
+          npm install --no-audit --no-fund
+          cp -R ../plata www && rm -rf www/correo/*.bak www/firestore.rules www/sw.js
+          npx cap add ios --packagemanager SPM
+          A=ios/App/App/Assets.xcassets
+          cp icon-1024.png "$A/AppIcon.appiconset/AppIcon-512@2x.png"
+          for f in "$A"/Splash.imageset/*.png; do cp splash.png "$f"; done
+          npx cap sync ios
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion es" $P
+      - name: Compilar sin firma
+        working-directory: plata-ios/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CURRENT_PROJECT_VERSION=${{ github.run_number }} build > log.txt 2>&1 || { tail -60 log.txt; exit 1; }
+          mkdir Payload && cp -R out/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry Plata.ipa Payload && ls -la Plata.ipa
+      - name: Publicar la descarga
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view plata-ios >/dev/null 2>&1 || gh release create plata-ios --title "Plata para iPhone" --notes "Instalador sin firmar. Se instala con tu propio Apple ID." --latest=false
+          gh release upload plata-ios plata-ios/ios/App/Plata.ipa --clobber
