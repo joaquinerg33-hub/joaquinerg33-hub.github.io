@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Plata</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plata">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme:light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme:dark)">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt="" width="96" height="96"></div>
+<div id="login" hidden></div>
+<div id="app" hidden>
+  <main id="tabs">
+    <section class="scr" id="t-inicio"></section>
+    <section class="scr" id="t-movs" hidden></section>
+    <section class="scr" id="t-topes" hidden></section>
+    <section class="scr" id="t-pagos" hidden></section>
+  </main>
+  <nav id="bar" aria-label="Secciones"></nav>
+</div>
+<div id="push" class="scr" hidden></div>
+<div id="fondo" hidden></div>
+<div id="hoja" role="dialog" aria-modal="true" hidden></div>
+<div id="aviso" role="status" hidden></div>
+<script src="core.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /u/{uid}/{col}/{id} {
+      function yo() { return request.auth != null && request.auth.uid == uid; }
+      function lector() { return request.auth != null && exists(/databases/$(db)/documents/u/$(uid)/config/lector)
+        && get(/databases/$(db)/documents/u/$(uid)/config/lector).data.uid == request.auth.uid; }
+      allow read, write: if yo();
+      allow read: if col in ['config', 'reglas', 'push'] && lector();
+      allow create: if col == 'mov' && lector();
+      allow create, update: if col == 'config' && id == 'sync' && lector();
+      allow delete: if col == 'push' && lector();
+    }
+  }
+}
